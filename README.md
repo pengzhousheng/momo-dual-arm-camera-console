@@ -12,7 +12,9 @@ Momo 是一套用于产品短片的双机械臂拍摄系统。两台七轴 P7 �
 
 轨迹可按关节运动、直线、平滑曲线或环绕目标编排。时间轴支持原地停留，夹爪开度也能随节点变化。本机双仿真可在同一个按钮下检查并下发两条轨迹、依次就位，再启动联播。
 
-![网页工作台的相机预览、运镜预设与编排区域](media/workbench.jpg)
+![定制版工作台同屏展示仿真相机、双臂三维视图、节点画布和双轨时间轴](media/custom-workbench.png)
+
+定制版控制台运行画面，演示工程为「球定景移」。
 
 ## 从分镜到真机
 
@@ -52,6 +54,21 @@ Momo 是一套用于产品短片的双机械臂拍摄系统。两台七轴 P7 �
 git clone --recurse-submodules https://github.com/pengzhousheng/momo-dual-arm-camera-console.git
 ~~~
 
-团队主分支提供现行环境配置、仿真和真机连接说明。[团队源码与复现说明](https://github.com/39394480ke-sys/reBot_cine#复现)
+### 本机启动定制工作台与双 P7 仿真
+
+克隆后，先安装 Python 3.12、Mamba 和 Node.js，并在项目根目录运行下列命令。在 Windows 上可在 WSL2 里运行这套环境。
+
+~~~sh
+git submodule update --init --recursive
+mamba env create -f source/environment.yml
+mamba activate cine
+python -m pip install -e './source[computer,pi]'
+(cd source/computer/web && npm ci && npm run build)
+python scripts/run_demo.py
+~~~
+
+打开 [本机工作台](http://127.0.0.1:8070/)。启动脚本会同时运行工作台和两台 P7 仿真，仿真端口为 8071 和 8072。可以在三维视图切换两台机械臂，在相机画面预览选择「仿真相机 2」，并在工程库新建或导入适用于该控制台的双轨工程。按 Ctrl+C 可退出本次启动的服务，端口冲突时可用 `python scripts/run_demo.py --port 8080` 更换工作台端口。
+
+页面截图使用已导入的「球定景移」示例工程，首次启动会打开空白工作台。现行环境配置、官方预演样例和真机连接说明见 [团队源码与复现说明](https://github.com/39394480ke-sys/reBot_cine#复现)。
 
 Momo 是 DDC 2026 地瓜机器人黑客松团队项目 reBot_cine 的演示作品。[原项目](https://github.com/39394480ke-sys/reBot_cine)
