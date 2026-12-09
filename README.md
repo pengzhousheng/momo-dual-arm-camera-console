@@ -8,7 +8,7 @@
 
 [下载完整演示视频 · MP4 · 2 分 25 秒](https://github.com/pengzhousheng/momo-dual-arm-camera-console/releases/download/v1.0.0/momo-demo.mp4)
 
-[设计初衷](#设计初衷与适用场景) · [演示导览](#演示导览) · [拍摄工作台](#拍摄工作台) · [拍摄流程](#从看见现场到完成拍摄) · [AI 与执行分工](#ai编排器与操作者) · [验收记录](#仿真验收与完成度) · [扩展方向](#扩展方向) · [部署](#源码与复现)
+[设计初衷](#设计初衷与适用场景) · [演示导览](#演示导览) · [拍摄工作台](#拍摄工作台) · [拍摄流程](#从看见现场到完成拍摄) · [AI 与执行分工](#ai编排器与操作者) · [验收记录](#仿真验收与完成度) · [扩展方向](#扩展方向) · [部署](#源码与复现) · [来源与致谢](#项目来源与致谢)
 
 ## 设计初衷与适用场景
 
@@ -83,6 +83,14 @@
 | 规划与执行 | 规划器根据关节和场景约束计算轨迹，支持仿真预演。支持的移动操作可由 AI 发起提案，经用户在网页确认后交给设备执行。 |
 | 结果反馈 | 工作台显示相机画面和执行状态，操作者检查试拍结果。持续观测和自动修正是后续要验证的能力。 |
 
+### 从拍摄意图到可执行轨迹
+
+1. **定义画面变化。** 把「先展示正面，再绕到侧面刻画材质」拆成主体动作、构图、景别和时长。在画布上选用直线、平滑曲线、关节运动或围绕目标等运动方式。
+2. **计算设备能走的路线。** 运动学求解将相机和夹爪的目标位姿转为各轴关节角。规划器按关节限位、速度、加速度和加加速度（jerk）检查轨迹，必要时增加段落时长，并核对两条轨道里的交接时刻。
+3. **同步看动作和成片。** 仿真同时提供旁观视角和摄影机画面。旁观视角用来检查机械臂之间的空间关系，摄影机画面用来检查产品标识、构图与遮挡。团队版的规划碰撞检查按轨迹时间约每 20 毫秒取一次采样，并检查相关节点。[碰撞检查源码](https://github.com/39394480ke-sys/reBot_cine/blob/main/shared/planner/collision.py)
+
+团队版的小球预演还可以导出双臂关节角表，再按设备限制导入为双轨工程。工程可在工作台继续调整和预览，供真机联调使用。[小球预演与导出](https://github.com/39394480ke-sys/reBot_cine/tree/main/previz/ball_cine) · [双轨工程导入工具](https://github.com/39394480ke-sys/reBot_cine/blob/main/scripts/import_previz.py)
+
 ## 双臂运镜样例
 
 | 镜头 | 两臂如何配合 | 仿真时长 |
@@ -153,6 +161,17 @@ flowchart LR
     E -->|"执行状态"| A
 ~~~
 
+### 团队版的设备控制与画面反馈
+
+| 功能 | 团队版实现 |
+| --- | --- |
+| 双臂同步 | 两块主控板对时后按同一计划启动。控制台提供联动暂停、继续和中止，发现一台失去控制或停止时可联动处理。 |
+| 设备与附件 | 现有示例由两台 AIRBOT P7、G2P 夹爪、相机和 STS3215 转台舵机组成。道具臂负责拿取，摄影臂带相机，转台接在摄影臂一侧。 |
+| 视觉跟踪与录像 | DaSiamRPN 负责画面中的目标跟踪，EdgeTAM 做复核。Mac 服务提供当前相机画面的录像功能。 |
+| 跨模块数据 | Pydantic 定义工程、轨迹和设备状态的数据结构，由脚本生成网页端 TypeScript 类型。计算使用米、弧度、秒，界面按需要换算为便于阅读的单位。 |
+
+这些能力对应团队主分支。作品页固定的定制版可按下文启动本机双 P7 仿真，已验证轨迹检查、逐臂就位与联播。[团队主分支功能与系统说明](https://github.com/39394480ke-sys/reBot_cine)
+
 ## 源码与复现
 
 本仓库的 [source 目录](https://github.com/39394480ke-sys/reBot_cine/tree/ef06e02965d322b1db70bb8786bd28f841cebc98) 是 Git 子模块，固定到本机双 P7 联播演示使用的完整源码版本，包含网页、本地服务、轨迹规划、机械臂模型与仿真驱动。克隆时加上子模块即可一并取得项目源码。
@@ -178,4 +197,12 @@ python scripts/run_demo.py
 
 页面截图使用已导入的「球定景移」示例工程，首次启动会打开空白工作台。现行环境配置、官方预演样例和真机连接说明见 [团队源码与复现说明](https://github.com/39394480ke-sys/reBot_cine#复现)。
 
-Momo 是 DDC 2026 地瓜机器人黑客松团队项目 reBot_cine 的演示作品。[原项目](https://github.com/39394480ke-sys/reBot_cine)
+## 项目来源与致谢
+
+Momo 是 DDC 2026 地瓜机器人黑客松创意交互赛道团队项目 reBot_cine 的演示作品，现场控制使用 RDK X5。项目页的截图来自定制工作台，演示视频使用团队成片。[团队原项目](https://github.com/39394480ke-sys/reBot_cine) · [联合运镜样例](https://github.com/39394480ke-sys/reBot_cine/pull/32)
+
+| 第三方资源 | 在项目中的用途 |
+| --- | --- |
+| AIRBOT P7 模型与 G2P 夹爪网格 | 双臂、相机与夹爪在预演场景中的定位和显示。[P7 许可证](https://github.com/39394480ke-sys/reBot_cine/blob/main/shared/robot/p7/LICENSE-OpenGHz.txt) · [G2P 许可证](https://github.com/39394480ke-sys/reBot_cine/blob/main/previz/ball_cine/models/g2p/LICENSE-auto-atomic-operation.txt) |
+| 飞特 STS3215 官方 Python SDK | 驱动摄影臂一侧连接的实体转台。[SDK 许可证](https://github.com/39394480ke-sys/reBot_cine/blob/main/pi/driver/sts3215/vendor/FTServo_Python/LICENSE) |
+| EdgeTAM | 视觉跟踪中的目标复核。[EdgeTAM 许可证](https://github.com/39394480ke-sys/reBot_cine/blob/main/computer/tracking/EDGETAM_LICENSE) |
